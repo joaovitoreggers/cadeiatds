@@ -102,15 +102,11 @@ def painel(request):
     """Página 2 — painel de presos em tempo real (telão). Público; os botões
     de ação só aparecem e funcionam para usuários autenticados."""
     presos_atuais = Preso.objects.filter(hora_solto__isnull=True)
-    total_arrecadado = sum(
-        float(p.valor) for p in Preso.objects.all()
-    )
     return render(
         request,
         "cadeia/painel.html",
         {
             "presos_iniciais": mark_safe(json.dumps([_serialize_preso(p) for p in presos_atuais])),
-            "total_arrecadado": total_arrecadado,
             "qtd_presos": presos_atuais.count(),
             "pode_editar": request.user.is_authenticated,
             "ajuste_menos_minutos": AJUSTE_MENOS_MINUTOS,
@@ -123,17 +119,13 @@ def painel(request):
 def painel_json(request):
     """Endpoint JSON consumido pelo polling do painel.
 
-    Retorna todos os presos atuais (não soltos) + totais. Suficiente para
+    Retorna todos os presos atuais (não soltos) + total. Suficiente para
     o telão refletir cadastros/solturas feitos em outros dispositivos.
     """
     presos = Preso.objects.filter(hora_solto__isnull=True)
-    total_arrecadado = float(
-        sum(p.valor for p in Preso.objects.all()) or 0
-    )
     return JsonResponse(
         {
             "presos": [_serialize_preso(p) for p in presos],
-            "total_arrecadado": total_arrecadado,
             "qtd_presos": presos.count(),
             "server_time": timezone.now().isoformat(),
             "pode_editar": request.user.is_authenticated,
