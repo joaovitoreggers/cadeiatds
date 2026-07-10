@@ -27,6 +27,16 @@ if env_bool("USE_X_FORWARDED", default=True):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", default=False)
 
+# Necessário para o CSRF funcionar atrás do Cloudflare Tunnel/Easypanel: sem
+# isso, o Origin (https://seu-dominio) não bate com o Host esperado e o
+# Django recusa POSTs (403 CSRF). Por padrão, deriva de ALLOWED_HOSTS; para
+# customizar, defina CSRF_TRUSTED_ORIGINS="https://dominio1,https://dominio2".
+_csrf_trusted = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
+if _csrf_trusted:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_trusted.split(",") if o.strip()]
+else:
+    CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h and h != "*"]
+
 
 INSTALLED_APPS = [
     "django.contrib.admin",
