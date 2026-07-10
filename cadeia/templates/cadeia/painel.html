@@ -8,17 +8,39 @@
 {% endblock %}
 
 {% block conteudo %}
-<section class="barra-stats">
-  <div class="stat">
-    <span class="stat-num" id="stat-presos">{{ qtd_presos }}</span>
-    <span class="stat-texto">presos no momento</span>
+<div class="layout-painel">
+  <div class="coluna-principal">
+    <section class="barra-stats">
+      <div class="stat">
+        <span class="stat-num" id="stat-presos">{{ qtd_presos }}</span>
+        <span class="stat-texto">presos no momento</span>
+      </div>
+    </section>
+
+    <section class="grade" id="grade" aria-live="polite"></section>
+
+    <div class="vazio" id="vazio" hidden>
+      🎉 Ninguém preso no momento. Cadastre um preso para começar.
+    </div>
   </div>
-</section>
 
-<section class="grade" id="grade" aria-live="polite"></section>
-
-<div class="vazio" id="vazio" hidden>
-  🎉 Ninguém preso no momento. Cadastre um preso para começar.
+  <aside class="ranking-lateral" aria-live="polite">
+    <h2 class="ranking-titulo">🏆 Ranking — mais tempo</h2>
+    <ol class="ranking-lista" id="ranking-lista">
+      {% for p in ranking %}
+      <li class="ranking-item{% if p.is_solto %} solto{% endif %}">
+        <span class="ranking-pos">{{ forloop.counter }}º</span>
+        <span class="ranking-info">
+          <span class="ranking-nome">{{ p.nome }}</span>
+          <span class="ranking-serie">{{ p.serie }}</span>
+        </span>
+        <span class="ranking-tempo">{{ p.tempo_minutos }} min</span>
+      </li>
+      {% empty %}
+      <li class="ranking-vazio">Ninguém cadastrado ainda.</li>
+      {% endfor %}
+    </ol>
+  </aside>
 </div>
 
 <template id="tpl-cartao">
