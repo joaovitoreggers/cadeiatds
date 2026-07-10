@@ -369,9 +369,10 @@
   for (const p of presosIniciais) montarCartao(p);
   toggleVazio();
 
-  // Polling a cada 5s: detecta novos presos / soltos feitos em outros dispositivos.
+  // Polling a cada 1.5s: detecta novos presos / soltos feitos em outros
+  // dispositivos com atraso baixo o bastante para parecer instantâneo.
   // (Cobertura extra — os cronômetros não dependem dele.)
-  setInterval(sincronizar, 5000);
+  setInterval(sincronizar, 1500);
   // Sincroniza imediatamente para pegar o estado mais atual.
   sincronizar();
 })();
