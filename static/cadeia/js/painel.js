@@ -295,6 +295,13 @@
     if (vazio) vazio.hidden = estado.size > 0;
   }
 
+  // Medalhas dos 3 primeiros colocados (classe CSS + emoji).
+  const MEDALHAS = [
+    { classe: "ouro", emoji: "🥇" },
+    { classe: "prata", emoji: "🥈" },
+    { classe: "bronze", emoji: "🥉" },
+  ];
+
   // Reconstrói a lista do ranking lateral (top presos por tempo, soltos ou
   // não). Lista pequena — mais simples recriar do zero a cada snapshot do
   // que fazer diffing como na grade principal.
@@ -309,12 +316,15 @@
       return;
     }
     lista.forEach((preso, i) => {
+      const medalha = MEDALHAS[i];
       const li = document.createElement("li");
-      li.className = "ranking-item" + (preso.is_solto ? " solto" : "");
+      li.className = "ranking-item"
+        + (medalha ? " " + medalha.classe : "")
+        + (preso.is_solto ? " solto" : "");
 
       const pos = document.createElement("span");
       pos.className = "ranking-pos";
-      pos.textContent = (i + 1) + "º";
+      pos.textContent = medalha ? medalha.emoji : (i + 1) + "º";
 
       const info = document.createElement("span");
       info.className = "ranking-info";
