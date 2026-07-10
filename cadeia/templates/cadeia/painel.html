@@ -1,0 +1,59 @@
+{% extends "cadeia/base.html" %}
+{% load static %}
+
+{% block titulo %}Painel — Cadeia da Festa Junina 3º TDS{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'cadeia/css/painel.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+<section class="barra-stats">
+  <div class="stat">
+    <span class="stat-num" id="stat-presos">{{ qtd_presos }}</span>
+    <span class="stat-texto">presos no momento</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="stat-total">R$ {{ total_arrecadado|floatformat:2 }}</span>
+    <span class="stat-texto">total arrecadado</span>
+  </div>
+</section>
+
+<section class="grade" id="grade" aria-live="polite"></section>
+
+<div class="vazio" id="vazio" hidden>
+  🎉 Ninguém preso no momento. Cadastre um preso para começar.
+</div>
+
+<template id="tpl-cartao">
+  <article class="cartao">
+    <div class="cartao-topo">
+      <h3 class="cartao-nome"></h3>
+      <span class="cartao-serie"></span>
+    </div>
+    <div class="cronometro" data-restante-seg></div>
+    <div class="cartao-valor"></div>
+    <div class="cartao-acoes">
+      <button class="btn-tempo menos" type="button" aria-label="Diminuir 5 minutos">−5 min</button>
+      <button class="btn-tempo mais" type="button" aria-label="Aumentar 5 minutos">+5 min</button>
+      <button class="btn-soltar" type="button">Soltar</button>
+    </div>
+  </article>
+</template>
+
+<script id="bootstrap" type="application/json">
+{
+  "presosIniciais": {{ presos_iniciais|safe }},
+  "podeEditar": {{ pode_editar|yesno:"true,false" }},
+  "urls": {
+    "soltar": "{% url 'cadeia:soltar' 0 %}",
+    "ajustar": "{% url 'cadeia:ajustar_tempo' 0 %}",
+    "painelJson": "{% url 'cadeia:painel_json' %}",
+    "login": "{% url 'cadeia:login' %}"
+  },
+  "alarme": "{% static 'cadeia/audio/alarme.mp3' %}",
+  "csrfToken": "{{ csrf_token }}"
+}
+</script>
+<script src="{% static 'cadeia/js/painel.js' %}"></script>
+{% endblock %}
