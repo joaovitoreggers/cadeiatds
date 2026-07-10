@@ -1,0 +1,22 @@
+# Dev (SQLite local) — sobe o painel em http://localhost:8000
+services:
+  web:
+    build: .
+    image: cadeia-tds:dev
+    container_name: cadeia-tds-web
+    ports:
+      - "8000:8000"
+    volumes:
+      # Hot reload: monta o código local dentro do container.
+      - .:/app
+      # Persiste o SQLite entre reinícios.
+      - db-data:/app/db
+    environment:
+      - DEV=1
+      - COMMAND=python manage.py runserver 0.0.0.0:8000
+      - SQLITE_PATH=/app/db/db.sqlite3
+    # Em dev, DEBUG=True e runserver recarrega sozinho ao editar arquivos.
+    command: /app/entrypoint.sh
+
+volumes:
+  db-data:

@@ -1,0 +1,32 @@
+# Produção (Easypanel) — só o serviço web; o Postgres já roda no Easypanel.
+# Subir com:  docker compose -f docker-compose.prod.yml up -d --build
+services:
+  web:
+    build: .
+    image: cadeia-tds:prod
+    container_name: cadeia-tds-web
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:?defina SECRET_KEY no .env ou no painel do Easypanel}
+      - DEBUG=${DEBUG:-0}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-*}
+      - DB_NAME=postgres
+      - DB_USER=postgres
+      - DB_PASSWORD=Postgres@181223
+      - DB_HOST=apps_postgres
+      - DB_PORT=${DB_PORT:-5432}
+      - GUNICORN_WORKERS=${GUNICORN_WORKERS:-3}
+    networks:
+      - default
+      - apps_net
+
+networks:
+  apps_net:
+    # Rede externa criada pelo Easypanel para o projeto "apps" (onde roda o
+    # Postgres). Permite que este container resolva "apps_postgres" por DNS.
+    # Se o nome real no seu host for diferente (ex.: "apps_default"), ajuste
+    # abaixo. Verifique com:  docker network ls | grep apps
+    external: true
+    name: apps_default

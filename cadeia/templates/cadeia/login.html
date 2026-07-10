@@ -1,0 +1,40 @@
+{% extends "cadeia/base.html" %}
+{% load static %}
+
+{% block titulo %}Entrar — Cadeia 3º TDS{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'cadeia/css/login.css' %}">
+{% endblock %}
+
+{% block conteudo %}
+<section class="login-wrap">
+  <h2 class="titulo-pagina">Entrar no painel</h2>
+
+  <form method="post" class="form-login">
+    {% csrf_token %}
+
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <div class="campo-wrap">
+      <label for="id_username">Usuário</label>
+      <input type="text" name="username" id="id_username" class="campo"
+             autocomplete="username" autofocus required>
+    </div>
+
+    <div class="campo-wrap">
+      <label for="id_password">Senha</label>
+      <input type="password" name="password" id="id_password" class="campo"
+             autocomplete="current-password" required>
+    </div>
+
+    <div class="acoes">
+      <button type="submit" class="btn btn-prim">Entrar</button>
+    </div>
+
+    {% if erro %}
+      <div class="erros">{{ erro }}</div>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

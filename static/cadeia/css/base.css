@@ -1,0 +1,107 @@
+/* Base — tema de festa junina (vermelho/amarelo/verde) */
+:root {
+  --vermelho: #c2272d;
+  --vermelho-esc: #8e1b20;
+  --amarelo: #f5c518;
+  --amarelo-claro: #ffefc4;
+  --verde: #2f8f3d;
+  --verde-esc: #1f6b2a;
+  --creme: #fff8e7;
+  --escuro: #3a2412;
+  --texto: #2a1a0a;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--creme);
+  min-height: 100vh;
+}
+
+/* Bandeirinhas penduradas no topo */
+.bandeirinhas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  z-index: 50;
+  pointer-events: none;
+}
+.bandeirinha {
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 26px solid var(--vermelho);
+  margin-top: 0;
+  filter: drop-shadow(0 2px 1px rgba(0,0,0,.15));
+  animation: balanco 3s ease-in-out infinite;
+  transform-origin: top center;
+}
+.bandeirinha:nth-child(3n) { border-top-color: var(--amarelo); }
+.bandeirinha:nth-child(3n+1) { border-top-color: var(--verde); }
+.bandeirinha:nth-child(3n+2) { border-top-color: var(--vermelho); }
+@keyframes balanco {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+/* Cabeçalho */
+.topo {
+  margin-top: 30px;
+  padding: 16px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--vermelho), var(--vermelho-esc));
+  color: var(--amarelo-claro);
+  box-shadow: 0 4px 0 var(--amarelo), 0 6px 12px rgba(0,0,0,.2);
+}
+.logo {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  letter-spacing: .5px;
+  text-shadow: 2px 2px 0 var(--verde-esc);
+}
+.logo .destaque { color: var(--amarelo); }
+.menu {
+  margin-top: 10px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.menu .item {
+  text-decoration: none;
+  color: var(--creme);
+  background: var(--verde-esc);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: bold;
+  border: 2px solid var(--amarelo);
+}
+.menu .item:hover { background: var(--verde); }
+
+.conteudo {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px 60px;
+}
+
+.rodape {
+  text-align: center;
+  padding: 14px;
+  color: var(--verde-esc);
+  font-size: .9rem;
+  opacity: .8;
+}
+
+@media (max-width: 560px) {
+  .bandeirinha { border-left-width: 10px; border-right-width: 10px; border-top-width: 20px; }
+}
