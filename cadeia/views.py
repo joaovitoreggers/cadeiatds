@@ -17,7 +17,13 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .forms import PresoForm, TURMAS_SUGERIDAS
 from .models import Preso
-from .constants import PRECO_POR_INCREMENTO_MINUTOS, INCREMENTO_MINUTOS, TEMPOS_MINUTOS_CHOICES
+from .constants import (
+    PRECO_POR_INCREMENTO_MINUTOS,
+    INCREMENTO_MINUTOS,
+    TEMPOS_MINUTOS_CHOICES,
+    AJUSTE_MENOS_MINUTOS,
+    AJUSTE_MAIS_MINUTOS,
+)
 
 
 def login(request):
@@ -107,6 +113,8 @@ def painel(request):
             "total_arrecadado": total_arrecadado,
             "qtd_presos": presos_atuais.count(),
             "pode_editar": request.user.is_authenticated,
+            "ajuste_menos_minutos": AJUSTE_MENOS_MINUTOS,
+            "ajuste_mais_minutos": AJUSTE_MAIS_MINUTOS,
         },
     )
 
@@ -136,11 +144,11 @@ def painel_json(request):
 @require_POST
 @login_required
 def ajustar_tempo(request, preso_id):
-    """Ajusta o tempo pago de um preso em +/-5 minutos.
+    """Ajusta o tempo pago de um preso: -AJUSTE_MENOS_MINUTOS ou +AJUSTE_MAIS_MINUTOS.
 
-    Recalcula `tempo_minutos` e `valor` accordingly (cada incremento de 5 min
-    soma/subtrai o preço correspondente ao total arrecadado). Se o tempo
-    zerar, o cartão entra em estado de alerta no frontend.
+    Recalcula `tempo_minutos` e `valor` accordingly (a regra de preço em
+    constants.py determina quando o valor muda). Se o tempo zerar, o cartão
+    entra em estado de alerta no frontend.
     """
     try:
         preso = Preso.objects.get(pk=preso_id)
@@ -155,8 +163,12 @@ def ajustar_tempo(request, preso_id):
         delta = int(delta)
     except (TypeError, ValueError):
         delta = 0
-    if delta not in (-5, 5):
-        return JsonResponse({"ok": False, "erro": "Delta inválido (use -5 ou 5)."}, status=400)
+    deltas_validos = (-AJUSTE_MENOS_MINUTOS, AJUSTE_MAIS_MINUTOS)
+    if delta not in deltas_validos:
+        return JsonResponse(
+            {"ok": False, "erro": f"Delta inválido (use {deltas_validos[0]} ou {deltas_validos[1]})."},
+            status=400,
+        )
 
     preso.ajustar_minutos(delta)
     preso.save(update_fields=["solta_prevista", "tempo_minutos", "valor", "atualizado_em"])

@@ -11,12 +11,15 @@ Projeto da turma, pensado para ser expandido.
   **antes** de confirmar, para o voluntário cobrar o valor certo.
 - **Painel em tempo real** (telão): grade com um cartão por aluno preso, cada
   um com cronômetro regressivo independente (mm:ss) rodando no navegador.
-- **Sincronização automática** via polling de um endpoint JSON a cada 5s —
+- **Sincronização automática** via polling de um endpoint JSON a cada 1.5s —
   novos presos/solturas aparecem no telão mesmo se cadastrados em outro
   dispositivo/aba (ex.: cadastro no celular, painel projetado no telão).
-- **Ajuste de tempo** com botões **−1 min** e **+1 min** por cartão
-  (atualização otimista + persistência no backend). Alteram só o tempo, não o
-  valor já registrado. Se o tempo zerar, o cartão entra no estado de alerta.
+- **Ajuste de tempo** com botões **−1 min** e **+5 min** por cartão (passo
+  assimétrico de propósito — diminuir é mais granular, ver
+  `AJUSTE_MENOS_MINUTOS`/`AJUSTE_MAIS_MINUTOS` em `cadeia/constants.py`),
+  com atualização otimista + persistência no backend. O valor acompanha o
+  tempo pela mesma regra de preço do cadastro. Se o tempo zerar, o cartão
+  entra no estado de alerta.
 - **Alerta de tempo esgotado**: o cartão pisca e fica vermelho, e toca um
   alarme sonoro uma vez por aluno no momento em que o cronômetro chega a zero.
 - **Soltar** um preso (registra a hora da soltura).

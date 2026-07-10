@@ -20,7 +20,11 @@
   const urlLogin = cfg.urls.login;           // "/login/" — usado ao detectar sessão expirada.
   const csrfToken = cfg.csrfToken;
   const urlAlarme = cfg.alarme;
-  // Define se os botões de ação (±5 min / Soltar) aparecem e funcionam.
+  // Passo dos botões de ajuste, vindo do backend (cadeia/constants.py) —
+  // assimétrico de propósito: diminuir é mais granular que aumentar.
+  const ajusteMenosMinutos = cfg.ajusteMenosMinutos;
+  const ajusteMaisMinutos = cfg.ajusteMaisMinutos;
+  // Define se os botões de ação (ajuste de tempo / Soltar) aparecem e funcionam.
   // Animadores logados received podeEditar=true no boot e no polling.
   let podeEditar = !!cfg.podeEditar;
 
@@ -76,13 +80,8 @@
   // Constantes de preço — espelham cadeia/constants.py (INCREMENTO_MINUTOS=5,
   // PRECO_POR_INCREMENTO_MINUTOS=5). Mantidas aqui para atualização otimista
   // do valor/total sem esperar o servidor responder.
-  const INCREMENTO_MINUTOS = 5;
+  const PRECO_INCREMENTO_MINUTOS = 5;
   const PRECO_POR_INCREMENTO = 5;
-
-  function valorParaTempo(min) {
-    if (!min || min < 0) return 0;
-    return Math.floor(min / INCREMENTO_MINUTOS) * PRECO_POR_INCREMENTO;
-  }
 
   function fmtValor(v) {
     return "Valor: R$ " + Number(v).toFixed(2).replace(".", ",");
@@ -119,9 +118,10 @@
     const cronEl = no.querySelector(".cronometro");
     cronEl.dataset.soltaPrevista = preso.solta_prevista || "";
 
-    // Botões (incrementos de 5 em 5 minutos). Só funcionam se podeEditar.
-    no.querySelector(".menos").addEventListener("click", () => ajustar(preso.id, -INCREMENTO_MINUTOS));
-    no.querySelector(".mais").addEventListener("click", () => ajustar(preso.id, +INCREMENTO_MINUTOS));
+    // Botões com passo assimétrico (diminuir mais fino que aumentar, vindo
+    // do backend). Só funcionam se podeEditar.
+    no.querySelector(".menos").addEventListener("click", () => ajustar(preso.id, -ajusteMenosMinutos));
+    no.querySelector(".mais").addEventListener("click", () => ajustar(preso.id, +ajusteMaisMinutos));
     no.querySelector(".btn-soltar").addEventListener("click", () => soltar(preso.id));
 
     return { no, cronEl };
@@ -228,9 +228,13 @@
     if (!podeEditar) { exigirLogin(); return; }
 
     // Atualização otimista: move alvo, tempo e valor ANTES da resposta.
+    // Diminuir tempo (delta < 0) é cortesia — não mexe no valor já cobrado
+    // nem no total. Só aumentar (delta > 0) soma mais um incremento pago.
     const valorAntes = Number(st.preso.valor) || 0;
     const tempoNovo = Math.max(0, (Number(st.preso.tempo_minutos) || 0) + delta);
-    const valorNovo = valorParaTempo(tempoNovo);
+    const valorNovo = delta > 0
+      ? valorAntes + (delta / PRECO_INCREMENTO_MINUTOS) * PRECO_POR_INCREMENTO
+      : valorAntes;
 
     const alvo = parseIso(st.preso.solta_prevista);
     if (alvo) {

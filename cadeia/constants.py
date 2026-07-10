@@ -12,6 +12,15 @@ INCREMENTO_MINUTOS = 5
 # Ex.: com 5 min / R$5,00 -> 5 min custam R$5,00; 20 min custam R$20,00.
 PRECO_POR_INCREMENTO_MINUTOS = 5.00
 
+# Passo dos botões de ajuste de tempo no painel. Assimétrico de propósito:
+# diminuir (AJUSTE_MENOS_MINUTOS) é cortesia — só mexe no cronômetro, nunca
+# no valor já cobrado nem no total arrecadado. Aumentar (AJUSTE_MAIS_MINUTOS)
+# soma mais um incremento pago (por isso é igual a INCREMENTO_MINUTOS — cada
+# +5 min cobra exatamente PRECO_POR_INCREMENTO_MINUTOS a mais). Ver
+# Preso.ajustar_minutos() em models.py.
+AJUSTE_MENOS_MINUTOS = 1
+AJUSTE_MAIS_MINUTOS = 5
+
 # Opções de tempo oferecidas no formulário de cadastro (em minutos).
 TEMPOS_MINUTOS_CHOICES = [
     (5, "5 minutos"),
