@@ -2,13 +2,16 @@
 .layout-painel {
   display: flex;
   gap: 24px;
-  align-items: flex-start;
+  align-items: stretch;
 }
 .coluna-principal { flex: 1 1 auto; min-width: 0; }
 
 .ranking-lateral {
   flex: 0 0 260px;
   width: 260px;
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
   background: var(--verde-esc);
   color: var(--amarelo-claro);
   border-radius: 16px;
@@ -20,17 +23,25 @@
   font-size: 1.1rem;
   text-align: center;
 }
-.ranking-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ranking-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+}
 .ranking-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   background: rgba(255, 255, 255, .1);
   border-radius: 10px;
   padding: 6px 10px;
+  flex: 1 1 0;
 }
-.ranking-item:first-child { background: var(--amarelo); color: var(--escuro); font-weight: bold; }
-.ranking-pos { font-weight: 900; min-width: 1.6em; }
+.ranking-pos { font-weight: 900; min-width: 1.8em; font-size: 1.3rem; text-align: center; }
 .ranking-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .ranking-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ranking-serie { font-size: .78rem; opacity: .85; }
@@ -38,9 +49,17 @@
 .ranking-item.solto { opacity: .6; }
 .ranking-vazio { text-align: center; opacity: .85; padding: 8px 0; }
 
+/* Medalhas dos 3 primeiros colocados. */
+.ranking-item.ouro { background: linear-gradient(135deg, #ffe27a, #d4a017); color: var(--escuro); font-weight: bold; }
+.ranking-item.prata { background: linear-gradient(135deg, #e6e6e6, #a8a8a8); color: var(--escuro); font-weight: bold; }
+.ranking-item.bronze { background: linear-gradient(135deg, #d99a5b, #9c5f2e); color: #fff; font-weight: bold; }
+.ranking-item.ouro .ranking-pos,
+.ranking-item.prata .ranking-pos,
+.ranking-item.bronze .ranking-pos { font-size: 1.7rem; }
+
 @media (max-width: 900px) {
   .layout-painel { flex-direction: column; }
-  .ranking-lateral { width: 100%; flex: 1 1 auto; }
+  .ranking-lateral { width: 100%; flex: 1 1 auto; min-height: 0; }
 }
 
 .barra-stats {

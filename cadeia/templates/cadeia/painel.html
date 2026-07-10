@@ -28,8 +28,8 @@
     <h2 class="ranking-titulo">🏆 Ranking — mais tempo</h2>
     <ol class="ranking-lista" id="ranking-lista">
       {% for p in ranking %}
-      <li class="ranking-item{% if p.is_solto %} solto{% endif %}">
-        <span class="ranking-pos">{{ forloop.counter }}º</span>
+      <li class="ranking-item{% if forloop.counter == 1 %} ouro{% elif forloop.counter == 2 %} prata{% elif forloop.counter == 3 %} bronze{% endif %}{% if p.is_solto %} solto{% endif %}">
+        <span class="ranking-pos">{% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}{{ forloop.counter }}º{% endif %}</span>
         <span class="ranking-info">
           <span class="ranking-nome">{{ p.nome }}</span>
           <span class="ranking-serie">{{ p.serie }}</span>
