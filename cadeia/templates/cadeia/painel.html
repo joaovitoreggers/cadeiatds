@@ -34,8 +34,8 @@
     <div class="cronometro" data-restante-seg></div>
     <div class="cartao-valor"></div>
     <div class="cartao-acoes">
-      <button class="btn-tempo menos" type="button" aria-label="Diminuir 5 minutos">−5 min</button>
-      <button class="btn-tempo mais" type="button" aria-label="Aumentar 5 minutos">+5 min</button>
+      <button class="btn-tempo menos" type="button" aria-label="Diminuir {{ ajuste_menos_minutos }} min">−{{ ajuste_menos_minutos }} min</button>
+      <button class="btn-tempo mais" type="button" aria-label="Aumentar {{ ajuste_mais_minutos }} min">+{{ ajuste_mais_minutos }} min</button>
       <button class="btn-soltar" type="button">Soltar</button>
     </div>
   </article>
@@ -45,6 +45,8 @@
 {
   "presosIniciais": {{ presos_iniciais|safe }},
   "podeEditar": {{ pode_editar|yesno:"true,false" }},
+  "ajusteMenosMinutos": {{ ajuste_menos_minutos }},
+  "ajusteMaisMinutos": {{ ajuste_mais_minutos }},
   "urls": {
     "soltar": "{% url 'cadeia:soltar' 0 %}",
     "ajustar": "{% url 'cadeia:ajustar_tempo' 0 %}",

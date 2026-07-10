@@ -1,7 +1,11 @@
 from django.db import models
 from django.utils import timezone
 
-from .constants import PRECO_POR_INCREMENTO_MINUTOS, valor_para_tempo_minutos
+from .constants import (
+    INCREMENTO_MINUTOS,
+    PRECO_POR_INCREMENTO_MINUTOS,
+    valor_para_tempo_minutos,
+)
 
 
 class Preso(models.Model):
@@ -9,14 +13,16 @@ class Preso(models.Model):
 
     - hora_prisao é automática no cadastro.
     - solta_prevista é calculada no cadastro (hora_prisao + tempo_minutos) e
-      ajustada pelos botões -1/+1 do painel. Armazenar o instante absoluto
-      (em vez de um delta) permite ressuscitar um cartão já expirado: +1 min
-      a partir de "agora".
+      ajustada pelos botões -1 min/+5 min do painel (passo assimétrico, ver
+      AJUSTE_MENOS_MINUTOS/AJUSTE_MAIS_MINUTOS em constants.py). Armazenar o
+      instante absoluto (em vez de um delta) permite ressuscitar um cartão já
+      expirado: +5 min a partir de "agora".
     - hora_solto fica nula enquanto o preso está cumprindo o tempo; ao ser
       solto, registra o momento da soltura.
-    - valor é calculado a partir de tempo_minutos. Ajustes dos botões +/- do
-      painel (em incrementos de 5 min) alteram `tempo_minutos` e recalculam
-      o valor — ou seja, o valor cobrado acompanha o tempo pago.
+    - valor é calculado a partir de tempo_minutos no cadastro. Depois disso,
+      só o botão de AUMENTAR tempo (+5 min) soma ao valor (mais um incremento
+      pago); o de DIMINUIR (-1 min) é cortesia — mexe só no cronômetro, nunca
+      reduz o valor já cobrado nem o total arrecadado.
     """
 
     nome = models.CharField("Nome do aluno", max_length=120)
@@ -72,16 +78,18 @@ class Preso(models.Model):
         super().save(*args, **kwargs)
 
     def ajustar_minutos(self, delta_minutos: int) -> None:
-        """Ajusta o tempo pago em ±delta_minutos (sempre múltiplo de 5).
+        """Ajusta o tempo pago em ±delta_minutos (tipicamente -1 ou +5, ver
+        AJUSTE_MENOS_MINUTOS/AJUSTE_MAIS_MINUTOS em constants.py).
 
         Movimenta `solta_prevista` no mesmo delta. Regra para o alvo absoluto:
         se já expirou (solta_prevista no passado) e o delta é positivo, o novo
         alvo é 'agora + delta'; para delta negativo em cartão já zerado, o
         alvo permanece no passado (cartão continua zerado no painel).
 
-        O tempo efetivo (`tempo_minutos`) e o `valor` acompanham o ajuste —
-        cada incremento de 5 minutos adiciona/remove o preço correspondente
-        ao total pago. O tempo nunca fica negativo.
+        O `tempo_minutos` sempre acompanha o ajuste (nunca negativo), mas o
+        `valor` só sobe quando delta_minutos é positivo (mais um incremento
+        pago) — diminuir tempo é cortesia e não retira do valor já cobrado
+        nem do total arrecadado.
         """
         from datetime import timedelta
 
@@ -99,14 +107,17 @@ class Preso(models.Model):
             self.solta_prevista = self.solta_prevista + timedelta(
                 minutes=delta_minutos
             )
-            # Não deixa o alvo recuar para antes de agora via -5.
+            # Não deixa o alvo recuar para antes de agora.
             if self.solta_prevista < agora:
                 self.solta_prevista = agora
 
-        # Tempo pago efetivo (múltiplo de INCREMENTO_MINUTOS) e valor
-        # recalculado a partir dele — nunca negativos.
         self.tempo_minutos = max(0, self.tempo_minutos + delta_minutos)
-        self.valor = valor_para_tempo_minutos(self.tempo_minutos)
+
+        if delta_minutos > 0:
+            incrementos = delta_minutos // INCREMENTO_MINUTOS
+            self.valor = round(
+                float(self.valor) + incrementos * PRECO_POR_INCREMENTO_MINUTOS, 2
+            )
 
     @property
     def is_solto(self) -> bool:
