@@ -25,8 +25,9 @@ Projeto da turma, pensado para ser expandido.
 - **Soltar** um preso (registra a hora da soltura).
 - **Django admin** habilitado para o model `Preso` (busca por nome/série,
   filtro por série).
-- **Totais** no painel: presos no momento e total arrecadado (presos atuais +
-  já soltos).
+- **Total de presos no momento** exibido no painel (o valor por aluno
+  continua visível no cartão e no admin, mas o total arrecadado agregado
+  não é mais exibido no telão).
 - **Tema visual de festa junina** (bandeirinhas, vermelho/amarelo/verde),
   fontes grandes para leitura à distância.
 

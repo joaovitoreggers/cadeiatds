@@ -31,7 +31,6 @@
   const grade = document.getElementById("grade");
   const vazio = document.getElementById("vazio");
   const statPresos = document.getElementById("stat-presos");
-  const statTotal = document.getElementById("stat-total");
 
   const tplCartao = document.getElementById("tpl-cartao");
 
@@ -245,26 +244,19 @@
     st.preso.valor = valorNovo;
     st.alarmado = false;
     st.no.querySelector(".cartao-valor").textContent = fmtValor(valorNovo);
-    // Total arrecadado é afetado pela diferença do valor deste card.
-    aplicarDeltaTotal(valorNovo - valorAntes);
 
     try {
       const data = await postJson(urlPorId(urlAjustarTpl, id), { delta: String(delta) });
       if (data.ok && data.preso) {
-        // Corrige qualquer drift entre o otimista e o servidor no total.
-        const valorServidor = Number(data.preso.valor) || 0;
-        const drift = valorServidor - Number(st.preso.valor);
-        if (drift !== 0) aplicarDeltaTotal(drift);
         st.preso = data.preso;
         st.alarmado = false;
         st.no.querySelector(".cartao-valor").textContent = fmtValor(data.preso.valor);
       }
     } catch (e) {
-      // Em caso de falha, reverte o delta do total; o próximo polling
-      // (aplicarSnapshot) reescreve o card com os valores autoritativos.
+      // Em caso de falha, o próximo polling (aplicarSnapshot) reescreve o
+      // card com os valores autoritativos.
       console.warn("Ajuste falhou:", e);
       if (e.sessaoExpirada) exigirLogin();
-      else aplicarDeltaTotal(-(valorNovo - valorAntes));
     }
   }
 
@@ -276,11 +268,7 @@
       const data = await postJson(urlPorId(urlSoltarTpl, id));
       if (data.ok) {
         removerCartao(id);
-        // Atualiza stats imediatamente.
-        if (typeof data.preso !== "undefined") {
-          // Não há total aqui; o próximo tick de sincronização atualiza.
-          atualizaStatsOtimistaAposSoltar();
-        }
+        atualizaStatsOtimistaAposSoltar();
       }
     } catch (e) {
       console.warn("Soltar falhou:", e);
@@ -292,16 +280,6 @@
     const qtd = estado.size;
     statPresos.textContent = String(qtd);
     toggleVazio();
-  }
-
-  // Aplica um delta ( positivo ou negativo ) ao total arrecadado exibido.
-  // Faz parse de "R$ X,XX" -> number, soma o delta, e reescreve formatado.
-  function aplicarDeltaTotal(delta) {
-    if (!statTotal || !delta) return;
-    const txt = statTotal.textContent.replace(/[^\d,.-]/g, "").replace(",", ".");
-    const atual = parseFloat(txt) || 0;
-    const novo = Math.max(0, atual + delta);
-    statTotal.textContent = "R$ " + novo.toFixed(2).replace(".", ",");
   }
 
   function removerCartao(id) {
@@ -353,9 +331,6 @@
 
     // Stats
     if (statPresos) statPresos.textContent = String(data.qtd_presos);
-    if (statTotal) {
-      statTotal.textContent = "R$ " + Number(data.total_arrecadado).toFixed(2).replace(".", ",");
-    }
     toggleVazio();
   }
 
