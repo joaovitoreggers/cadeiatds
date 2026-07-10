@@ -7,7 +7,7 @@ services:
     container_name: cadeia-tds-web
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       - SECRET_KEY=${SECRET_KEY:?defina SECRET_KEY no .env ou no painel do Easypanel}
       - DEBUG=${DEBUG:-0}
