@@ -21,6 +21,10 @@ PRECO_POR_INCREMENTO_MINUTOS = 5.00
 AJUSTE_MENOS_MINUTOS = 1
 AJUSTE_MAIS_MINUTOS = 5
 
+# Quantidade de presos exibidos no ranking lateral do painel (por tempo de
+# prisão). Considera todos os presos já cadastrados, soltos ou não.
+RANKING_TOP_N = 5
+
 # Opções de tempo oferecidas no formulário de cadastro (em minutos).
 TEMPOS_MINUTOS_CHOICES = [
     (5, "5 minutos"),

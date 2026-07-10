@@ -23,6 +23,7 @@ from .constants import (
     TEMPOS_MINUTOS_CHOICES,
     AJUSTE_MENOS_MINUTOS,
     AJUSTE_MAIS_MINUTOS,
+    RANKING_TOP_N,
 )
 
 
@@ -70,6 +71,11 @@ def _serialize_preso(p: Preso) -> dict:
     }
 
 
+def _ranking_qs():
+    """Top RANKING_TOP_N presos por tempo de prisão, soltos ou não."""
+    return Preso.objects.all().order_by("-tempo_minutos")[:RANKING_TOP_N]
+
+
 @login_required
 def cadastrar(request):
     """Página 1 — cadastro de um novo preso, com preview do valor."""
@@ -111,6 +117,7 @@ def painel(request):
             "pode_editar": request.user.is_authenticated,
             "ajuste_menos_minutos": AJUSTE_MENOS_MINUTOS,
             "ajuste_mais_minutos": AJUSTE_MAIS_MINUTOS,
+            "ranking": _ranking_qs(),
         },
     )
 
@@ -119,7 +126,7 @@ def painel(request):
 def painel_json(request):
     """Endpoint JSON consumido pelo polling do painel.
 
-    Retorna todos os presos atuais (não soltos) + total. Suficiente para
+    Retorna todos os presos atuais (não soltos) + ranking. Suficiente para
     o telão refletir cadastros/solturas feitos em outros dispositivos.
     """
     presos = Preso.objects.filter(hora_solto__isnull=True)
@@ -129,6 +136,7 @@ def painel_json(request):
             "qtd_presos": presos.count(),
             "server_time": timezone.now().isoformat(),
             "pode_editar": request.user.is_authenticated,
+            "ranking": [_serialize_preso(p) for p in _ranking_qs()],
         }
     )
 

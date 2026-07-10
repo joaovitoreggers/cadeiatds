@@ -31,6 +31,7 @@
   const grade = document.getElementById("grade");
   const vazio = document.getElementById("vazio");
   const statPresos = document.getElementById("stat-presos");
+  const rankingLista = document.getElementById("ranking-lista");
 
   const tplCartao = document.getElementById("tpl-cartao");
 
@@ -294,6 +295,46 @@
     if (vazio) vazio.hidden = estado.size > 0;
   }
 
+  // Reconstrói a lista do ranking lateral (top presos por tempo, soltos ou
+  // não). Lista pequena — mais simples recriar do zero a cada snapshot do
+  // que fazer diffing como na grade principal.
+  function renderRanking(lista) {
+    if (!rankingLista) return;
+    rankingLista.textContent = "";
+    if (!lista || lista.length === 0) {
+      const li = document.createElement("li");
+      li.className = "ranking-vazio";
+      li.textContent = "Ninguém cadastrado ainda.";
+      rankingLista.appendChild(li);
+      return;
+    }
+    lista.forEach((preso, i) => {
+      const li = document.createElement("li");
+      li.className = "ranking-item" + (preso.is_solto ? " solto" : "");
+
+      const pos = document.createElement("span");
+      pos.className = "ranking-pos";
+      pos.textContent = (i + 1) + "º";
+
+      const info = document.createElement("span");
+      info.className = "ranking-info";
+      const nome = document.createElement("span");
+      nome.className = "ranking-nome";
+      nome.textContent = preso.nome;
+      const serie = document.createElement("span");
+      serie.className = "ranking-serie";
+      serie.textContent = preso.serie;
+      info.append(nome, serie);
+
+      const tempo = document.createElement("span");
+      tempo.className = "ranking-tempo";
+      tempo.textContent = preso.tempo_minutos + " min";
+
+      li.append(pos, info, tempo);
+      rankingLista.appendChild(li);
+    });
+  }
+
   // ----- Sincronização periódica (polling) -----
   function aplicarSnapshot(data) {
     // Atualiza permissão de edição (pode mudar se a sessão expirar a meio
@@ -332,6 +373,7 @@
     // Stats
     if (statPresos) statPresos.textContent = String(data.qtd_presos);
     toggleVazio();
+    renderRanking(data.ranking);
   }
 
   async function sincronizar() {
